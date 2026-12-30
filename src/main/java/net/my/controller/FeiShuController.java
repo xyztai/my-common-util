@@ -33,13 +33,13 @@ public class FeiShuController {
     @GetMapping("/test")
     public void test() {
         log.info("test start...");
-        sendSignedTextMessage("【系统告警】JDK 8 兼容版测试消息！");
+        sendSignedTextMessage("JDK 8 兼容版测试消息！");
         log.info("test end...");
     }
 
 
     public static void main(String[] args) {
-        sendSignedTextMessage("【系统告警】JDK 8 兼容版测试消息！");
+        sendSignedTextMessage("JDK 8 兼容版测试消息！");
     }
 
     public static void sendSignedTextMessage(String content) {
@@ -52,7 +52,7 @@ public class FeiShuController {
                     "{\"timestamp\":\"%d\",\"sign\":\"%s\",\"msg_type\":\"text\",\"content\":{\"text\":\"%s\"}}",
                     timestamp,
                     sign,
-                    escapeJson(content)
+                    escapeJson(String.format("【通知】%s", content))
             );
 
             URL url = new URL(WEBHOOK_URL);
