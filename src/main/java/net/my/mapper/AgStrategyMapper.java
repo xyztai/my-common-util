@@ -17,4 +17,5 @@ public interface AgStrategyMapper {
 
     List<SpecialCarePoJo2> strategy_stock_101();
     List<SpecialCarePoJo2> strategy_etf_101();
+    List<SpecialCarePoJo2> queryIndexAmplitudeTop3In180Days();
 }

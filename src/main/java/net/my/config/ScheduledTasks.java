@@ -52,6 +52,9 @@ public class ScheduledTasks {
     private AgQueryETFController agQueryETFController;
 
     @Autowired
+    private IndexAmplitudeAlertController indexAmplitudeAlertController;
+
+    @Autowired
     private AgWeekMapper agWeekMapper;
 
     @Autowired
@@ -73,6 +76,18 @@ public class ScheduledTasks {
         log.info("genWeeklyData start");
         agWeekMapper.genWeeklyData();
         log.info("genWeeklyData end");
+    }
+
+    /** Check the latest completed trading day after market close and notify Feishu on a match. */
+    @Scheduled(cron = "0 0 19 * * MON-FRI", zone = "Asia/Shanghai")
+    public void checkIndexAmplitudeTop3() {
+        log.info("checkIndexAmplitudeTop3 start");
+        try {
+            indexAmplitudeAlertController.check();
+        } catch (Exception e) {
+            log.error("checkIndexAmplitudeTop3 failed", e);
+        }
+        log.info("checkIndexAmplitudeTop3 end");
     }
 
     /**

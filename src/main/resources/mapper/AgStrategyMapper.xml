@@ -4,6 +4,42 @@
         "http://mybatis.org/dtd/mybatis-3-mapper.dtd">
 <mapper namespace="net.my.mapper.AgStrategyMapper">
 
+    <!-- Latest trading day's amplitude ranking in each index's latest 180 trading days. -->
+    <select id="queryIndexAmplitudeTop3In180Days" resultType="net.my.pojo.SpecialCarePoJo2">
+        <![CDATA[
+            with index_daily as (
+                select r.stockCode
+                     , i.stockName
+                     , r.`date`
+                     , r.`high`
+                     , r.`low`
+                     , r.`last`
+                     , lag(r.`last`) over (partition by r.stockCode order by r.`date`) prev_close
+                     , row_number() over (partition by r.stockCode order by r.`date` desc) day_no
+                from t_index_raw r
+                join t_index i on i.fullStockCode = r.stockCode
+            ), amplitudes as (
+                select stockCode, stockName, `date`, `high`, `low`, `last`, prev_close, day_no
+                     , (`high` - `low`) / prev_close * 100 amplitude
+                from index_daily
+                where day_no <= 180 and prev_close > 0
+            ), ranked as (
+                select amplitudes.*
+                     , rank() over (partition by stockCode order by amplitude desc) amplitude_rank
+                from amplitudes
+            )
+            select stockCode
+                 , `date`
+                 , concat(stockName, ' 收盘: ', round(`last`, 3)) `last`
+                 , concat('振幅 ', round(amplitude, 2), '%，近180个交易日排名第', amplitude_rank,
+                          '（最高 ', round(`high`, 3), '，最低 ', round(`low`, 3), '，昨收 ', round(prev_close, 3), '）') ratioB
+            from ranked
+            where day_no = 1 and amplitude_rank <= 3
+            order by amplitude_rank, stockCode
+        ]]>
+    </select>
+
+
     <select id="strategy_2" resultType="net.my.pojo.SpecialCarePoJo2">
         <![CDATA[
         with tmp_calc_dates as (
